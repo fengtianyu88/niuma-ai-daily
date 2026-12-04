@@ -99,6 +99,7 @@
 - 同样要求**窗口内有 release、官方公告或预印本**；零散 commit、README 改版不算。当天无合格案例时按第七部分规则回看近 7 天未发过的内容，仍无则整节平铺一行 15px「今日无」，不套框、不加 16px 标题。
 - **不收**：只有一个 agent 帮人干活的「agent 应用」；只有愿景、没有数字与机制的分析稿；把单模型多次采样、workflow 串联包装成多智能体却不给协作证据的；纯框架 README 更新。
 - **检索路径**：arXiv 用 `abs:"multi-agent"` 配 `abs:"LLM" / abs:"language model"`、`ti:"multi-agent"`，sortBy=submittedDate；GitHub 用 `topic:multi-agent pushed:>{date}`、`(multi-agent OR multiagent) created:>{date}`、`pushed:>{date}` 配关键词，命中仓库逐个查 `releases?per_page=5`。检索式与命中数写进核查底稿。
+- **底稿留痕**：每个候选都要记下作者单位实查结果（从 arXiv 全文页 / HTML 的 affiliation 字段或 PDF 首页看，看到的照写，没署名的就写「未署机构」）、对应的 P 级判定、收或不收的理由。第二天回看时靠这几行判断标准有没有走样。
 - 条目给：标题 / 团队与机构（查不到就不写，不编）/ 一句话发现或功能 / 看点 / 一手链接。arXiv 标「预印本」，会议或期刊标名称与收录状态。星标写法、链接可访问性要求与第七部分一致。
 
 ## 三、收录与判定口径
