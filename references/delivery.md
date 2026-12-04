@@ -8,8 +8,8 @@
 |---|---|
 | `make_cover.py` | 生成 900×383 封面（Pillow + Windows 中文字体） |
 | `wechat_draft_push.py` | 抽取 HTML 复制区 → 上传封面 → `draft/add` / `draft/update` → 回读验证 |
-| `make_paste_images.py` | 读摘要 txt → 出 8 张 1080×1440 贴图（`贴图_{date}_01..08.jpg`） |
-| `paste_push.py` | 8 张图换永久素材 media_id → `draft/add` 建 `newspic` 图片消息草稿 → 回读验证 |
+| `make_paste_images.py` | 读摘要 txt → 出 9 张 1080×1440 贴图（`贴图_{date}_01..09.jpg`） |
+| `paste_push.py` | 9 张图换永久素材 media_id → `draft/add` 建 `newspic` 图片消息草稿 → 回读验证 |
 
 ### 封面
 
@@ -63,10 +63,10 @@ python wechat_draft_push.py --update-media-id <media_id> --second-html ... --sec
 摘要 txt 定稿后**每天都要走这一步**（2026-11-20 用户定「以后每天都这么做」）：
 
 ```bash
-# 1) 摘要 → 8 张 1080×1440 图片
+# 1) 摘要 → 9 张 1080×1440 图片
 python make_paste_images.py --date 2026-11-20
 
-# 2) 8 张图 → 图片消息草稿（正文 = 七条原句 + 「编发｜算法牛马」）
+# 2) 9 张图 → 图片消息草稿（正文 = 八条原句 + 「编发｜算法牛马」）
 python paste_push.py --date 2026-11-20
 ```
 
@@ -140,17 +140,20 @@ article 字段：`title`、`author`、`digest`（≤120 字）、`content`、`co
 | 40007 | `media_id` 无效，检查 `--thumb-media-id` |
 | 45009 | 接口调用超过限额 |
 | 53404 | 账号已被限制发布能力 |
+| 53403 | 「不支持修改文章类型」：`--upsert` 命中当天**同标题的图片消息**（`article_type=newspic`）草稿，拿图文去 update 它就会报这个。`find_today_draft` 必须排除 `article_type == "newspic"`（2026-12-05 已修）；修好后重跑即可，不会产生重复草稿 |
 
 已认证订阅号「算法牛马」实测 `draft/add` 与 `draft/update` 通道完全可用。
+
+**同标题双草稿是常态**（图文 + 图片消息每天并存），所有判重都必须带 `article_type` 条件：图文只认非 `newspic`，图片消息只认 `newspic`。只按标题匹配会互相踩。
 
 ## 六、无人值守运行检查表
 
 - [ ] 日期、标题、HTML 文件名、封面名都是当天，没有写死 `2026-11-12`
 - [ ] 窗口为运行时刻往前 24 小时，全文只写窗口内
 - [ ] 19 个来源官网 + arXiv 补漏都真查过，没查的不写进标题或结论
-- [ ] 七部分齐全，速览七条，第二部分大标题「二、官方新报告」
+- [ ] 八部分齐全，速览八条，第二部分大标题「二、官方新报告」，第八部分大标题「八、多智能体研究与落地」
 - [ ] HTML 配平、每个 `<p>` 有 `text-align:left`、链接都在段末、禁止词零残留
 - [ ] 封面主标题「牛马AI日报」，已上传为永久素材
-- [ ] `每日AI晨报_{date}_摘要.txt` 已生成且**与速览逐字一致**：首行标题 + 空行 + 七行 `一 要闻｜…` 原句，无 `<strong>` 残留、无链接、无 `1.`/圈号、无 Markdown 与 emoji，「今日无」行保留
+- [ ] `每日AI晨报_{date}_摘要.txt` 已生成且**与速览逐字一致**：首行标题 + 空行 + 八行 `一 要闻｜…` 原句，无 `<strong>` 残留、无链接、无 `1.`/圈号、无 Markdown 与 emoji，「今日无」行保留
 - [ ] `--upsert` 保证当天重跑不产生重复草稿
 - [ ] 回读验证通过，临时脚本已清理，本期结论已追加到工作区日志
