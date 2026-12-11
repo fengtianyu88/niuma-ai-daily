@@ -1,6 +1,6 @@
 ---
 name: niuma-ai-daily
-description: 生成并推送《牛马AI日报》到微信公众号「算法牛马」草稿箱的完整可复现流程。触发场景：跑今天的日报/晨报、生成每日 AI 简报、按 19 个监控源核查官方技术报告、推送公众号草稿、每日 05:00 定时任务、改或重跑某期日报、出微信贴图与图片消息。覆盖过去 24 小时 AI 要闻、19 源技术报告（官网→arXiv 补漏）、AI 工具技巧、DeepSeek-Harness 版本、Awesome DSH Plugin 清单、MATLAB/Simulink × Agent 动态、AutoResearch 论文与开源动态（优先深度学习模型自我迭代、已有数据集上的自主架构与超参迭代）、多智能体研究与落地动态，以及公众号全宽排版、封面生成、贴图摘要与 9 张贴图、图文与图片消息双草稿推送与回读验证。
+description: 生成并推送《牛马AI日报》到微信公众号「算法牛马」草稿箱的完整可复现流程。触发场景：跑今天的日报/晨报、生成每日 AI 简报、按 19 个监控源核查官方技术报告、推送公众号草稿、每日 05:00 定时任务、改或重跑某期日报、出微信贴图与图片消息。覆盖过去 24 小时 AI 要闻、19 源技术报告（官网→arXiv 补漏）、AI 工具技巧、DeepSeek-Harness 版本、Awesome DSH Plugin 清单、MATLAB/Simulink × Agent 动态、AutoResearch 论文与开源动态（优先深度学习模型自我迭代、已有数据集上的自主架构与超参迭代）、多智能体研究与落地动态，以及公众号全宽排版、封面生成、贴图摘要与 9 张贴图、图文与图片消息双草稿推送与回读验证，推送前必过的词性审查（去 AI 味，chinese-pos-expression-audit）。
 ---
 
 # 牛马AI日报
@@ -24,12 +24,13 @@ description: 生成并推送《牛马AI日报》到微信公众号「算法牛�
 2. **检索八部分**：按 [references/spec.md](references/spec.md) 的八部分要求逐项查。第二部分按 [references/monitor-sources.md](references/monitor-sources.md) 对 **19 个来源统一**执行「先各自官网、后 arXiv 补漏」，核对一手官方链接与发布日期。arXiv 无机构字段，别名检索有漏检，禁止宣称「已完整覆盖」。
 3. **写核查底稿**：先出 `每日AI晨报_{date}.md`。底稿保留检索窗口、逐家核对记录、arXiv 检索式、收录/不收录理由，便于复现与审计。底稿里的编辑部信息**不进公众号正文**。
 4. **写公众号 HTML**：以 [assets/article_skeleton.html](assets/article_skeleton.html) 为骨架，按 [references/layout.md](references/layout.md) 的样式串填内容。全内联样式、全宽顶格、每个 `<p>` 带 `text-align:left`、来源链接放在该段内容之后。
-5. **生成封面**：`python make_cover.py --date {date} --out cover_{date}.jpg`，主标题必须是「牛马AI日报」。
-6. **渲染预览**：用 Chrome/Edge `--headless --screenshot`，800px 视口 + 固定 375px 内容栏居中再裁剪，产出 `排版预览_顶部特写.png` / `中段特写.png` / `末段.png` / `手机端.png`。细节见 [references/delivery.md](references/delivery.md)。
-7. **出贴图摘要**：日报 HTML 定稿后，用脚本从 `<!-- 本期速览 -->` 到 `<!-- 第一部分 -->` 之间抽出八条，剥掉 `<strong>`，写 `每日AI晨报_{date}_摘要.txt`：首行 `牛马AI日报 · YYYY 年 M 月 D 日`、空行、八行原句。**照搬，不重写、不压缩、不加 `1.` 编号、不删「今日无」行**。抽取代码见 [references/spec.md](references/spec.md) 第七节。
-8. **推送并回读**：`python wechat_draft_push.py --upsert`（当天重跑自动更新原草稿、不新建重复草稿）。推送后必须 `draft/count` + `draft/batchget` + `draft/get` 回读，比对标题、作者、封面、可见正文与链接数，确认落库再回报。**周日若同时有 BMS 算法周报**，用 `--second-html` / `--second-title` 并成同一条多图文的次条（订阅号一天只能群发一次），并清掉当天残留的单篇重复草稿。
-9. **出贴图并建图片消息草稿**：`python make_paste_images.py --date {date}` → 9 张 1080×1440 白底卡（01 封面 + 八板块目录，02–09 每板块一张，正文即摘要原句）；再 `python paste_push.py --date {date}` 把 9 张图换成永久素材 `media_id`、按 `article_type=newspic` 建图片消息草稿，正文为八条原句 + 「编发｜算法牛马」。回读核图片张数与正文。两条草稿并存，不要为了让路去删图文。
-10. **收尾**：清理临时脚本，把本期实查结论追加到工作区 `.workbuddy/memory/{date}.md`。
+5. **词性审查（推送前强制关卡）**：HTML 写完后先剥成纯文本，用 `chinese-pos-expression-audit` 逐段审，按 [references/copy-audit.md](references/copy-audit.md) 的五类必查（硬错、动宾与主谓、并列与数量、修饰落点、语域）找错配，只给保留原意的最小改法。事实、数字、链接、机构名与栏目小标题一律不动；拿不准的加限定词消歧，加不了限定词的写进底稿待核。**未过审不得进入第 8 步之后，也不得推草稿**。审查结论（改了几处、分几类、弃改与待核）写进底稿「词性审查」小节，不进公众号正文。
+6. **生成封面**：`python make_cover.py --date {date} --out cover_{date}.jpg`，主标题必须是「牛马AI日报」。
+7. **渲染预览**：用 Chrome/Edge `--headless --screenshot`，800px 视口 + 固定 375px 内容栏居中再裁剪，产出 `排版预览_顶部特写.png` / `中段特写.png` / `末段.png` / `手机端.png`。细节见 [references/delivery.md](references/delivery.md)。
+8. **出贴图摘要**：从**过审后的定稿 HTML** 用脚本从 `<!-- 本期速览 -->` 到 `<!-- 第一部分 -->` 之间抽出八条，剥掉 `<strong>`，写 `每日AI晨报_{date}_摘要.txt`：首行 `牛马AI日报 · YYYY 年 M 月 D 日`、空行、八行原句。**照搬，不重写、不压缩、不加 `1.` 编号、不删「今日无」行**。审查若改了速览任何一条，摘要必须重抽。抽取代码见 [references/spec.md](references/spec.md) 第七节。
+9. **推送并回读**：确认稿子已过第 5 步审查，再 `python wechat_draft_push.py --upsert`（当天重跑自动更新原草稿、不新建重复草稿）。推送后必须 `draft/count` + `draft/batchget` + `draft/get` 回读，比对标题、作者、封面、可见正文与链接数，确认落库再回报。**周日若同时有 BMS 算法周报**，用 `--second-html` / `--second-title` 并成同一条多图文的次条（订阅号一天只能群发一次），并清掉当天残留的单篇重复草稿。
+10. **出贴图并建图片消息草稿**：`python make_paste_images.py --date {date}` → 9 张 1080×1440 白底卡（01 封面 + 八板块目录，02–09 每板块一张，正文即摘要原句）；再 `python paste_push.py --date {date}` 把 9 张图换成永久素材 `media_id`、按 `article_type=newspic` 建图片消息草稿，正文为八条原句 + 「编发｜算法牛马」。回读核图片张数与正文。两条草稿并存，不要为了让路去删图文。
+11. **收尾**：清理临时脚本，把本期实查结论追加到工作区 `.workbuddy/memory/{date}.md`。
 
 ## 写法底线
 
@@ -47,6 +48,7 @@ description: 生成并推送《牛马AI日报》到微信公众号「算法牛�
 
 ## 硬约束
 
+- **推送前必过词性审查**（2026-12-12 用户定）：公众号正文写完先跑 `chinese-pos-expression-audit`，按 [references/copy-audit.md](references/copy-audit.md) 的五类必查逐段改错配，合格后才进摘要、贴图与草稿推送。审查只改表达，事实、数字、链接、机构名、日期、版本号与栏目小标题一律不动；不达标不许推草稿，改了几处与待核项写进底稿，不进正文。
 - 以事实为准，不夸大、不编造链接；未验证的域名不写入正文。
 - 第二部分不足 3 份按实际数量输出，**不用旧报告凑数**；缺口结论只进底稿。
 - 第 4/5 部分检索不到更新 → 如实写「今日无新增」/「今日无」，不给理由。
@@ -70,6 +72,7 @@ description: 生成并推送《牛马AI日报》到微信公众号「算法牛�
 | [references/spec.md](references/spec.md) | 确定八部分写什么、读者定位、全部硬约束与边界 |
 | [references/monitor-sources.md](references/monitor-sources.md) | 第二部分检索：19 源名单、官网入口、arXiv 别名表与检索式 |
 | [references/layout.md](references/layout.md) | 写 HTML：结构、样式串、链接位置、字间距、自检清单 |
+| [references/copy-audit.md](references/copy-audit.md) | 推送前的词性审查：五类必查、判定分级、合格标准、不许动的清单 |
 | [references/delivery.md](references/delivery.md) | 封面、预览、微信 API、凭据、推送脚本参数、回读验证、故障排查 |
 | [assets/article_skeleton.html](assets/article_skeleton.html) | 复制为新一期 HTML 的起点，改动内容、保留样式 |
 | 工作区 `每日AI晨报_监控源清单.md` | 19 源入口的核对记录，与 references 冲突时以实际访问结果为准 |
